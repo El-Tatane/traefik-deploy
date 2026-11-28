@@ -1,0 +1,34 @@
+http:
+  routers:
+    nas:
+      rule: "Host(`nas.boudeville.fr`)"
+      entryPoints:
+        - websecure
+      service: nas
+      middlewares:
+        - nas-secheaders 
+        - nas-ratelimit
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    nas:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.1.191:5000"
+
+  middlewares:
+    nas-secheaders:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+
+    nas-ratelimit:
+      rateLimit:
+        average: 100
+        burst: 50

@@ -13,11 +13,17 @@ services:
       TRAEFIK_GLOBAL_CHECKNEWVERSION: "false"
       TRAEFIK_GLOBAL_SENDANONYMOUSUSAGE: "false"
 
-      # API & Dashboard
+      # API
       TRAEFIK_API: "true"
-      TRAEFIK_API_DASHBOARD: "true"
       TRAEFIK_API_DEBUG: "false"
       TRAEFIK_PING: "true"
+      
+      # Dashboard
+      TRAEFIK_API_DASHBOARD: "true"
+      traefik.http.middlewares.dashboard-redirect.redirectregex.regex: "^https://([^/]+)/(dashboard)?$$"
+      traefik.http.middlewares.dashboard-redirect.redirectregex.replacement: "https://$${1}/dashboard/"
+      traefik.http.middlewares.dashboard-redirect.redirectregex.permanent: "true"
+      traefik.http.routers.dashboard.middlewares: "dashboard-redirect,auth,secheaders,ratelimit"
 
       # Logs
       TRAEFIK_LOG_LEVEL: "WARN"

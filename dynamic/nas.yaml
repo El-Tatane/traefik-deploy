@@ -6,8 +6,7 @@ http:
         - websecure
       service: nas
       middlewares:
-        - nas-secheaders 
-        - nas-ratelimit
+        - lan-only 
       tls:
         certResolver: letsencrypt
 
@@ -18,17 +17,9 @@ http:
           - url: "http://192.168.1.191:5000"
 
   middlewares:
-    nas-secheaders:
-      headers:
-        stsSeconds: 31536000
-        stsIncludeSubdomains: true
-        stsPreload: true
-        forceSTSHeader: true
-        contentTypeNosniff: true
-        browserXssFilter: true
-        referrerPolicy: "strict-origin-when-cross-origin"
-
-    nas-ratelimit:
-      rateLimit:
-        average: 100
-        burst: 50
+    lan-only:
+      ipAllowList:
+        sourceRange:
+          - "127.0.0.1/32"
+          - "192.168.1.0/24"
+          - "192.168.27.64/27" # VPN wireguard
